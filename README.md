@@ -36,8 +36,7 @@ target_link_libraries(mygamecore PUBLIC tabletop::core)
 ```
 
 After cloning a game, run `git submodule update --init` before building.
-The kit is private, so a CI job in a game's repository needs a token that
-can read it.
+The kit is public under the BSD 3-Clause licence, like the games that use it.
 
 To change the kit: commit and push here first, then bump the submodule
 pointer in each game that should get the change. A pointer to a commit
