@@ -7,7 +7,7 @@
 # same commit twice gives the same program. Uncommitted changes don't count.
 #
 # Inputs: SRC (the game's source folder), OUT (header to write), PREFIX (macro
-# prefix, e.g. DEEPSEAM gives DEEPSEAM_VERSION), NAME (shown in the build
+# prefix, e.g. CARDTABLE gives CARDTABLE_VERSION), NAME (shown in the build
 # log), MAJOR, GIT (git program, may be empty), and FALLBACK_COUNT /
 # FALLBACK_DATE for builds where git can't be run (the Docker builds pass
 # them in from outside).
