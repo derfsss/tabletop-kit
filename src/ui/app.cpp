@@ -31,6 +31,9 @@ void runLoop(SDL_Window* window, SDL_Renderer* renderer, SingleCopy* single, Scr
     Uint64 last = SDL_GetTicksNS();
     while (!screen.wantsQuit()) {
         if (single) single->poll(window);
+        // The window's current renderer: a game may replace it (e.g. when the
+        // player picks another renderer in its settings).
+        if (SDL_Renderer* current = SDL_GetRenderer(window)) renderer = current;
         SDL_Event e;
         while (SDL_PollEvent(&e)) {
             SDL_ConvertEventToRenderCoordinates(renderer, &e);

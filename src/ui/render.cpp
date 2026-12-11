@@ -229,15 +229,16 @@ bool Renderer::button(const Input& in, float x, float y, float w, float h, const
     panel(x, y, w, h, fill, edge);
     Color tc = enabled ? theme.buttonText : theme.buttonTextDisabled;
     // The label never goes past the button: a smaller font if it is too
-    // wide or too tall, then cut short with "..." if it still is.
-    const float room = w - 12;
+    // wide or too tall, then cut short with "..." if it still is (but never
+    // to nothing: a label too wide for even "..." is drawn whole).
+    const float room = w - theme.buttonPadding;
     while (f != Font::Small && (textWidth(label, f) > room || lineHeight(f) > h))
         f = static_cast<Font>(static_cast<int>(f) - 1);
     std::string shown = label;
     if (textWidth(shown, f) > room) {
         while (!shown.empty() && textWidth(shown + "...", f) > room) shown.pop_back();
         while (!shown.empty() && shown.back() == ' ') shown.pop_back();
-        shown += "...";
+        shown = shown.empty() ? label : shown + "...";
     }
     textCentered(shown, x + w / 2, y + (h - lineHeight(f)) / 2, tc, f);
     if (hover && in.click) clicked_ = true;

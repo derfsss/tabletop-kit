@@ -45,6 +45,8 @@ struct Theme {
     Color button{92, 70, 46}, buttonHover{120, 92, 58}, buttonSelected{196, 140, 52}, buttonDisabled{70, 66, 60, 200};
     Color buttonEdge{230, 200, 140}, buttonEdgeDisabled{120, 110, 100};
     Color buttonText{255, 246, 225}, buttonTextDisabled{150, 142, 130};
+    // Space a button keeps clear beside its label, both sides together.
+    float buttonPadding = 12;
 };
 
 class Renderer {

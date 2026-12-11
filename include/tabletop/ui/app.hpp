@@ -49,8 +49,9 @@ public:
 // there, compositing, draws no filled shapes).
 bool openWindow(const AppInfo& info, int argc, char** argv, SDL_Window** window, SDL_Renderer** renderer);
 
-// Runs frames until screen.wantsQuit(). --perf (in argv) prints how long a
-// frame takes to draw every 3 seconds.
+// Runs frames until screen.wantsQuit(). It follows the window's current
+// renderer, so a game may replace the one it was given. --perf (in argv)
+// prints how long a frame takes to draw every 3 seconds.
 void runLoop(SDL_Window* window, SDL_Renderer* renderer, SingleCopy* single, Screen& screen, int argc, char** argv);
 
 } // namespace tabletop
