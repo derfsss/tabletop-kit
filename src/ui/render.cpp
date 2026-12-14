@@ -141,6 +141,60 @@ float Renderer::textWrapped(const std::string& s, float x, float y, float w, Col
     return cy - y;
 }
 
+void Renderer::textOutlined(const std::string& s, float x, float y, Color c, Font f, Color edge) {
+    static const float off[8][2] = {{-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}};
+    Color e{edge.r, edge.g, edge.b, static_cast<Uint8>(edge.a * c.a / 255)};
+    for (const auto& o : off) text(s, x + o[0], y + o[1], e, f);
+    text(s, x, y, c, f);
+}
+
+float Renderer::textRunsWrapped(const std::vector<TextRun>& runs, float x, float y, float w, Font f, bool draw,
+                                Color edge) {
+    // Split into words, each a list of coloured pieces.
+    std::vector<std::vector<TextRun>> words(1);
+    for (const TextRun& r : runs)
+        for (char ch : r.s) {
+            if (ch == ' ' || ch == '\n' || ch == '\t') {
+                if (!words.back().empty()) words.emplace_back();
+                continue;
+            }
+            auto& wd = words.back();
+            if (wd.empty() || wd.back().c.r != r.c.r || wd.back().c.g != r.c.g || wd.back().c.b != r.c.b ||
+                wd.back().c.a != r.c.a)
+                wd.push_back({std::string(), r.c});
+            wd.back().s += ch;
+        }
+    if (words.back().empty()) words.pop_back();
+    auto width = [&](const std::vector<TextRun>& wd) {
+        float sum = 0;
+        for (const TextRun& p : wd) sum += textWidth(p.s, f);
+        return sum;
+    };
+    const float lh = lineHeight(f), space = textWidth(" ", f);
+    float cy = y, cx = 0;
+    bool lineEmpty = true;
+    for (const auto& wd : words) {
+        float ww = width(wd);
+        if (!lineEmpty && cx + space + ww > w) {
+            cy += lh;
+            cx = 0;
+            lineEmpty = true;
+        }
+        if (!lineEmpty) cx += space;
+        if (draw) {
+            float px = x + cx;
+            for (const TextRun& p : wd) {
+                if (edge.a > 0) textOutlined(p.s, px, cy, p.c, f, edge);
+                else text(p.s, px, cy, p.c, f);
+                px += textWidth(p.s, f);
+            }
+        }
+        cx += ww;
+        lineEmpty = false;
+    }
+    return words.empty() ? 0 : cy + lh - y;
+}
+
 void Renderer::fillRect(float x, float y, float w, float h, Color c) {
     SDL_SetRenderDrawColor(r_, c.r, c.g, c.b, c.a);
     SDL_FRect rc{x, y, w, h};

@@ -14,6 +14,12 @@ struct Color {
     Uint8 r, g, b, a = 255;
 };
 
+// A piece of text in one colour, for textRunsWrapped.
+struct TextRun {
+    std::string s;
+    Color c;
+};
+
 // The three font atlases every game ships (font14, font18, font28b in the
 // kit's assets folder).
 enum class Font { Small, Normal, Big };
@@ -74,6 +80,13 @@ public:
     void textCentered(const std::string& s, float cx, float y, Color c, Font f = Font::Normal);
     // Word-wraps into width w; returns the height used.
     float textWrapped(const std::string& s, float x, float y, float w, Color c, Font f = Font::Small, bool draw = true);
+    // Text with a 1-pixel edge in `edge` all round, so any colour reads on any background.
+    void textOutlined(const std::string& s, float x, float y, Color c, Font f = Font::Normal, Color edge = {0, 0, 0});
+    // Word-wraps runs of differently coloured text into width w, as one paragraph
+    // (a word may span runs); returns the height used. With edge.a > 0 every
+    // piece is drawn with textOutlined.
+    float textRunsWrapped(const std::vector<TextRun>& runs, float x, float y, float w, Font f = Font::Small,
+                          bool draw = true, Color edge = {0, 0, 0, 0});
 
     void fillRect(float x, float y, float w, float h, Color c);
     void rect(float x, float y, float w, float h, Color c);
