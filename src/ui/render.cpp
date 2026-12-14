@@ -159,9 +159,9 @@ float Renderer::textRunsWrapped(const std::vector<TextRun>& runs, float x, float
                 continue;
             }
             auto& wd = words.back();
-            if (wd.empty() || wd.back().c.r != r.c.r || wd.back().c.g != r.c.g || wd.back().c.b != r.c.b ||
-                wd.back().c.a != r.c.a)
-                wd.push_back({std::string(), r.c});
+            auto same = [](Color a, Color b) { return a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a; };
+            if (wd.empty() || !same(wd.back().c, r.c) || !same(wd.back().bg, r.bg))
+                wd.push_back({std::string(), r.c, r.bg});
             wd.back().s += ch;
         }
     if (words.back().empty()) words.pop_back();
@@ -173,6 +173,8 @@ float Renderer::textRunsWrapped(const std::vector<TextRun>& runs, float x, float
     const float lh = lineHeight(f), space = textWidth(" ", f);
     float cy = y, cx = 0;
     bool lineEmpty = true;
+    Color lastBg{0, 0, 0, 0}; // the box the line's last word ended on
+    auto same = [](Color a, Color b) { return a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a; };
     for (const auto& wd : words) {
         float ww = width(wd);
         if (!lineEmpty && cx + space + ww > w) {
@@ -180,17 +182,24 @@ float Renderer::textRunsWrapped(const std::vector<TextRun>& runs, float x, float
             cx = 0;
             lineEmpty = true;
         }
+        // One box over a name of several words: fill the space between them too.
+        if (draw && !lineEmpty && lastBg.a > 0 && same(lastBg, wd.front().bg))
+            fillRect(x + cx, cy, space, lh - 1, lastBg);
         if (!lineEmpty) cx += space;
         if (draw) {
             float px = x + cx;
             for (const TextRun& p : wd) {
-                if (edge.a > 0) textOutlined(p.s, px, cy, p.c, f, edge);
+                // 2 pixels either side; 1 pixel short of the line, so boxes on
+                // lines one under the other stay apart.
+                if (p.bg.a > 0) fillRect(px - 2, cy, textWidth(p.s, f) + 4, lh - 1, p.bg);
+                if (edge.a > 0 && p.bg.a == 0) textOutlined(p.s, px, cy, p.c, f, edge);
                 else text(p.s, px, cy, p.c, f);
                 px += textWidth(p.s, f);
             }
         }
         cx += ww;
         lineEmpty = false;
+        lastBg = wd.back().bg;
     }
     return words.empty() ? 0 : cy + lh - y;
 }

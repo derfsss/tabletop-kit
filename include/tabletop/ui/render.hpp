@@ -18,6 +18,7 @@ struct Color {
 struct TextRun {
     std::string s;
     Color c;
+    Color bg{0, 0, 0, 0}; // a filled box behind the piece, when bg.a > 0
 };
 
 // The three font atlases every game ships (font14, font18, font28b in the
@@ -83,8 +84,9 @@ public:
     // Text with a 1-pixel edge in `edge` all round, so any colour reads on any background.
     void textOutlined(const std::string& s, float x, float y, Color c, Font f = Font::Normal, Color edge = {0, 0, 0});
     // Word-wraps runs of differently coloured text into width w, as one paragraph
-    // (a word may span runs); returns the height used. With edge.a > 0 every
-    // piece is drawn with textOutlined.
+    // (a word may span runs); returns the height used. A run with a bg colour
+    // gets a filled box behind it (one box across the spaces of a run of
+    // several words). With edge.a > 0 the other pieces are drawn with textOutlined.
     float textRunsWrapped(const std::vector<TextRun>& runs, float x, float y, float w, Font f = Font::Small,
                           bool draw = true, Color edge = {0, 0, 0, 0});
 
